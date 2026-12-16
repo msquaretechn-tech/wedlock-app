@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "539956268610",
+    "firebase_url": "https://wedlock-4f698-default-rtdb.firebaseio.com",
+    "project_id": "wedlock-4f698",
+    "storage_bucket": "wedlock-4f698.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:539956268610:android:70c153efbfdea20dc027db",
+        "android_client_info": {
+          "package_name": "com.wedlock.wedlock_application"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCOPWQTN1opHQ3iL8dexymDj0EWj2l_6Kc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

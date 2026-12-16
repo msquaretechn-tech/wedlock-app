@@ -1,0 +1,53 @@
+# Wedlock — secret scanning.
+# Covers audit issues 1 and 33.
+#
+# Run locally:   gitleaks detect --source . --config 05-ci/gitleaks.toml --verbose
+# Run on a build:  unzip the .aab to a folder and point --source at it.
+#
+# The rule that matters most is the first one. A Google service account key in the
+# repository is what put an admin credential into the shipped app.
+
+title = "Wedlock"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "google-service-account"
+description = "Google or Firebase service account private key"
+regex = '''"type"\s*:\s*"service_account"'''
+tags = ["key", "google", "critical"]
+
+[[rules]]
+id = "pem-private-key"
+description = "PEM private key block"
+regex = '''-----BEGIN (RSA |EC |OPENSSH |PGP |)PRIVATE KEY-----'''
+tags = ["key", "critical"]
+
+[[rules]]
+id = "firebase-adminsdk-account"
+description = "Firebase Admin SDK service account address"
+regex = '''firebase-adminsdk-[a-z0-9]+@[a-z0-9-]+\.iam\.gserviceaccount\.com'''
+tags = ["key", "firebase", "critical"]
+
+[[rules]]
+id = "stripe-secret"
+description = "Stripe secret or restricted key"
+regex = '''(sk|rk)_(live|test)_[A-Za-z0-9]{20,}'''
+tags = ["key", "stripe", "critical"]
+
+[[rules]]
+id = "placeholder-data"
+description = "Test or placeholder values left in a release build"
+regex = '''(?i)\b(optimus prime|lorem ipsum|john doe|jane doe|asdfgh|test@test\.|dummy@)'''
+tags = ["placeholder"]
+
+[allowlist]
+description = "Known false positives"
+paths = [
+  # ZEGOCLOUD sample asset with placeholder AWS strings — audit issue 33.
+  # Remove this entry once the asset is excluded from the build.
+  '''.*zego_express_engine/assets/copyrighted-music\.js''',
+  # Apache Tika MIME definitions mention PEM markers as a file type.
+  '''.*tika-mimetypes\.xml''',
+]

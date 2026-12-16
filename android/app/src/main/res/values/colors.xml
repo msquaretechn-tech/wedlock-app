@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Wedlock navy, the same colour as the website header -->
+    <color name="ic_launcher_background">#007EAF</color>
+</resources>
