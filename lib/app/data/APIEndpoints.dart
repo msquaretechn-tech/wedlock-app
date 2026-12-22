@@ -17,6 +17,7 @@ class Endpoints {
   static var verifyOtpForForgotPassword =
       '$baseUrl/api/v1/user/verify-otp-for-mobile';
   static var resetPassword = '$baseUrl/api/v1/user/reset-password-for-mobile';
+  static var changePassword = '$baseUrl/api/v1/user/change-password';
   static var updateFcmToken = '$baseUrl/api/v1/user/updateFcmToken';
   static var addPersonalDetails = '$baseUrl/api/v1/form/personalDetails';
   static var addQualificationDetails =

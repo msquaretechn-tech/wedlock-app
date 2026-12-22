@@ -1,3 +1,4 @@
+import 'package:wedlock_application/resources/colors/app_color.dart';
 import 'package:wedlock_application/resources/colors/wedlock_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -75,6 +76,10 @@ class PlanAndBillingScreen extends StatelessWidget {
                   ? (1 - daysLeft / totalDays).clamp(0.0, 1.0)
                   : 0.0;
 
+              final bool isExclusive = plan.toLowerCase() == 'exclusive';
+              final Color accentColor =
+                  isExclusive ? AppColor.primaryColor : AppColor.secondaryColor;
+
               const TextStyle body = TextStyle(
                 fontSize: 16,
                 height: 1.45,
@@ -87,7 +92,7 @@ class PlanAndBillingScreen extends StatelessWidget {
                 children: [
                   Container(
                     decoration: BoxDecoration(
-                      color: WedlockLight.surface,
+                      color: WedlockPalette.brand20,
                       borderRadius: BorderRadius.circular(16),
                     ),
                     padding: const EdgeInsets.all(20),
@@ -172,7 +177,7 @@ class PlanAndBillingScreen extends StatelessWidget {
                           onPressed: () =>
                               Get.toNamed(RouteName.subscriptionPlanScreen),
                           style: FilledButton.styleFrom(
-                            backgroundColor: WedlockLight.brand,
+                            backgroundColor: accentColor,
                             foregroundColor: WedlockLight.onBrand,
                             minimumSize: const Size.fromHeight(52),
                             shape: RoundedRectangleBorder(

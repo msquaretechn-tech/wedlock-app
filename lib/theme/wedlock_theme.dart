@@ -32,12 +32,17 @@ abstract final class WedlockDark {
   /// The page. Already in use on the intro screens.
   static const Color page      = Color(0xFF08202C);
 
-  /// Cards. 1.44:1 against the page — reads as a card, does not glare.
-  static const Color surface   = Color(0xFF173D4B);
+  /// Cards. 1.73:1 on the flat page, 1.47:1 at its worst row over the
+  /// IntroBackground gradient (was #173D4B, which fell to 1.20:1 there).
+  static const Color surface   = Color(0xFF1F495B);
 
-  /// The Exclusive card on How Wedlock works. 1.74:1, tinted towards
-  /// the brand cyan so the premium tier reads as more of the brand.
-  static const Color surfaceAccent = Color(0xFF0D4A63);
+  /// 1px card edge, 22% white. Keeps card edges legible over a gradient,
+  /// where a fixed fill separates by a different amount on every row.
+  static const Color cardBorder = Color(0x38FFFFFF);
+
+  /// The Exclusive card on How Wedlock works. Same value as the Exclusive
+  /// tier purple, so the card and the flow it opens cannot drift apart.
+  static const Color surfaceExclusive = WedlockExclusive.page;
 
   static const Color line      = Color(0xFF1E4656);  // hairlines
 

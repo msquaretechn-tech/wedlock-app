@@ -6,10 +6,12 @@ import '../../resources/colors/app_color.dart';
 class CustomTimePickerWidget extends StatelessWidget {
   final Color? borderColor;
   final Color? iconColor;
+  final Color? pickerColor;
 
   CustomTimePickerWidget({super.key,
     this.borderColor,
     this.iconColor,
+    this.pickerColor,
   });
 
   final TimePickerController timePickerController =
@@ -50,12 +52,35 @@ class CustomTimePickerWidget extends StatelessWidget {
   }
 
   Future<void> _selectTime(BuildContext context) async {
+    final Color effectivePickerColor = pickerColor ?? AppColor.secondaryColor;
+    final ThemeData baseTheme = Theme.of(context);
     TimeOfDay? pickedTime = await showTimePicker(
       context: context,
       initialTime: TimeOfDay.now(),
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
-        child: child!,
+        child: Theme(
+          data: baseTheme.copyWith(
+            colorScheme: baseTheme.colorScheme.copyWith(
+              primary: effectivePickerColor,
+              onPrimary: Colors.white,
+            ),
+            timePickerTheme: baseTheme.timePickerTheme.copyWith(
+              dialHandColor: effectivePickerColor,
+              hourMinuteColor: WidgetStateColor.resolveWith(
+                (states) => states.contains(WidgetState.selected)
+                    ? effectivePickerColor
+                    : baseTheme.colorScheme.surfaceContainerHighest,
+              ),
+              hourMinuteTextColor: WidgetStateColor.resolveWith(
+                (states) => states.contains(WidgetState.selected)
+                    ? Colors.white
+                    : baseTheme.colorScheme.onSurface,
+              ),
+            ),
+          ),
+          child: child!,
+        ),
       ),
     );
 

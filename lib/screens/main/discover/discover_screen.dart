@@ -66,7 +66,6 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
           child: Obx(() {
             return WedlockAppBar(
               title: 'Connections',
-              count: profileController.connectedProfiles.length,
               actions: [
                 IconButton(
                   tooltip: 'Notifications',

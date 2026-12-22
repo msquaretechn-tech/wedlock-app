@@ -44,10 +44,11 @@ class MyProfileScreen extends StatelessWidget {
     const textStyle = TextStyle(
         fontSize: 14, fontWeight: FontWeight.w500, color: WedlockLight.text);
     final ButtonStyle rowStyle = ButtonStyle(
-      minimumSize: WidgetStateProperty.all(const Size(0, 32)),
-      visualDensity: const VisualDensity(horizontal: 0, vertical: -3),
+      minimumSize: WidgetStateProperty.all(const Size(0, 38)),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      visualDensity: const VisualDensity(horizontal: 0, vertical: -2),
       padding: WidgetStateProperty.all(
-          const EdgeInsets.symmetric(horizontal: 12)),
+          const EdgeInsets.symmetric(horizontal: 12, vertical: 4)),
       textStyle: WidgetStateProperty.all(textStyle),
     );
     // Opened in the system browser: the site's server doesn't send its full
@@ -76,12 +77,20 @@ class MyProfileScreen extends StatelessWidget {
     }
 
     Widget header(String label) => Padding(
-          padding: const EdgeInsets.fromLTRB(12, 6, 16, 2),
-          child: Text(label,
-              style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: WedlockLight.textMuted)),
+          padding: const EdgeInsets.fromLTRB(12, 8, 16, 4),
+          child: Obx(() {
+            final UserTypeController userTypeController =
+                Get.find<UserTypeController>();
+            final Color headerColor =
+                userTypeController.userType.value == "Exclusive"
+                    ? AppColor.primaryColor
+                    : AppColor.secondaryColor;
+            return Text(label,
+                style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: headerColor));
+          }),
         );
 
     return MenuAnchor(
@@ -97,7 +106,8 @@ class MyProfileScreen extends StatelessWidget {
             trailing: const Icon(Icons.notifications_none, size: 20),
             onTap: () => Get.toNamed(RouteName.notificationScreen)),
         item("Change password",
-            onTap: () => Get.toNamed(RouteName.changePasswordScreen)),
+            onTap: () => Get.toNamed(RouteName.changePasswordScreen,
+                arguments: {'signedIn': true})),
         const Divider(height: 8, thickness: 0.5),
         header("Safety and support"),
         item("Safety", onTap: () => web("Safety", "safety")),

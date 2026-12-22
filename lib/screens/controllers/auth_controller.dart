@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:zego_uikit_prebuilt_call/zego_uikit_prebuilt_call.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wedlock_application/resources/colors/app_color.dart';
 import 'package:wedlock_application/screens/controllers/userType_Controller.dart';
@@ -15,6 +16,7 @@ import '../../resources/widgets/custom_textField.dart';
 import '../../utils/utils.dart';
 import '../../resources/routes/routes_name.dart';
 import '../main/services/zego_servises.dart';
+import '../main/services/web_call_listener.dart';
 
 class AuthController extends GetxController {
   final UserTypeController userTypeController = Get.put(UserTypeController());
@@ -24,6 +26,8 @@ class AuthController extends GetxController {
   var emailController = TextEditingController();
   var passwordController = TextEditingController();
   var confirmPasswordController = TextEditingController();
+  var oldPasswordController = TextEditingController();
+  var oldPasswordError = ''.obs;
 
   FirebaseAuth mAuth = FirebaseAuth.instance;
   final FirebaseDatabase _db = FirebaseDatabase.instance;
@@ -597,9 +601,12 @@ class AuthController extends GetxController {
 
     if (passwordError.value.isNotEmpty ||
         confirmPasswordError.value.isNotEmpty) {
+      // Say what is wrong (e.g. "Passwords do not match").
       Utils.snackBar(
         'Message',
-        'Please correct the errors before proceeding.',
+        passwordError.value.isNotEmpty
+            ? passwordError.value
+            : confirmPasswordError.value,
       );
       return;
     }
@@ -630,6 +637,55 @@ class AuthController extends GetxController {
     }
   }
 
+  /// Change password for a signed-in user: POST /api/v1/user/change-password
+  Future<void> changePassword() async {
+    oldPasswordError.value = oldPasswordController.text.isEmpty
+        ? 'Please enter your current password'
+        : '';
+    validatePassword(passwordController.text);
+    validateConfirmPassword(confirmPasswordController.text);
+
+    final error = oldPasswordError.value.isNotEmpty
+        ? oldPasswordError.value
+        : passwordError.value.isNotEmpty
+            ? passwordError.value
+            : confirmPasswordError.value;
+    if (error.isNotEmpty) {
+      Utils.snackBar('Message', error);
+      return;
+    }
+    if (passwordController.text == oldPasswordController.text) {
+      Utils.snackBar(
+          'Message', 'New password must be different from the current one');
+      return;
+    }
+
+    isLoading.value = true;
+    try {
+      final response = await _authRepository.changePassword({
+        'oldPassword': oldPasswordController.text,
+        'newPassword': passwordController.text,
+      });
+
+      if (response != null && response['success'] == false) {
+        Utils.snackBar('Error', response['message'] ?? 'Could not change password');
+        return;
+      }
+
+      oldPasswordController.clear();
+      passwordController.clear();
+      confirmPasswordController.clear();
+      Get.back();
+      Utils.snackBar(
+          'Success', response?['message'] ?? 'Password changed successfully');
+    } catch (e) {
+      Utils.snackBar('Error',
+          'Could not change password. Check your current password and try again.');
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
   Future<void> logout() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.remove('email');
@@ -642,6 +698,14 @@ class AuthController extends GetxController {
     await prefs.remove('profilePic');
     await prefs.remove('totalCallDuration');
     await prefs.remove('userType');
+
+    // Stop this phone receiving calls meant for the user who just logged out.
+    try {
+      await ZegoUIKitPrebuiltCallInvitationService().uninit();
+    } catch (e) {
+      debugPrint('Zego uninit on logout failed: $e');
+    }
+    await WebCallListener.instance.stop();
 
     //await mAuth.signOut();
 
@@ -656,7 +720,7 @@ class AuthController extends GetxController {
     final String? userId = mAuth.currentUser?.uid;
 
     FcmTokenModel fcmTokenModel =
-        FcmTokenModel(fcmToken: fcmToken, uId: userId, userStatus: status);
+        FcmTokenModel(fcmToken: fcmToken, uId: userId, userStatus: status.toString());
 
     try {
       final response =
@@ -756,7 +820,7 @@ class AuthController extends GetxController {
     final String? userId = mAuth.currentUser?.uid;
 
     FcmTokenModel fcmTokenModel =
-    FcmTokenModel(fcmToken: fcmToken, uId: userId, userStatus: true);
+    FcmTokenModel(fcmToken: fcmToken, uId: userId, userStatus: 'false');
 
     try {
       final response =

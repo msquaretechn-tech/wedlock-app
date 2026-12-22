@@ -53,7 +53,7 @@ class WedlockBottomNav extends StatelessWidget {
 
   static const List<(IconData, IconData, String)> _items = [
     (Icons.explore_outlined, Icons.explore, "Discover"),
-    (Icons.person_add_alt_outlined, Icons.person_add_alt_1, "Connections"),
+    (Icons.people_outline, Icons.people, "Connections"),
     (Icons.chat_bubble_outline, Icons.chat_bubble, "Messages"),
     (Icons.person_outline, Icons.person, "Profile"),
     (Icons.workspace_premium_outlined, Icons.workspace_premium, "Plans"),
@@ -72,11 +72,17 @@ class WedlockBottomNav extends StatelessWidget {
           decoration: const BoxDecoration(
             border: Border(top: BorderSide(color: WedlockPalette.chipIdle)),
           ),
-          height: 68,
-          child: Row(
-            children: <Widget>[
-              for (int i = 0; i < _items.length; i++) Expanded(child: _item(i)),
-            ],
+          child: SafeArea(
+            top: false,
+            child: SizedBox(
+              height: 68,
+              child: Row(
+                children: <Widget>[
+                  for (int i = 0; i < _items.length; i++)
+                    Expanded(child: _item(i)),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -117,26 +123,33 @@ class WedlockBottomNav extends StatelessWidget {
             children: <Widget>[
               AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
-                width: 52,
-                height: 30,
+                width: 56,
+                height: 32,
                 decoration: BoxDecoration(
                   color: selected ? pill : Colors.transparent,
-                  borderRadius: BorderRadius.circular(15),
+                  borderRadius: BorderRadius.circular(16),
                 ),
                 alignment: Alignment.center,
                 child: icon,
               ),
               const SizedBox(height: 4),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  style: TextStyle(
-                    fontSize: 12,
-                    height: 1.2,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                    color: c,
+              SizedBox(
+                height: 16,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.center,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: TextStyle(
+                      fontSize: 11,
+                      height: 1.0,
+                      leadingDistribution: TextLeadingDistribution.even,
+                      letterSpacing: -0.2,
+                      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                      color: c,
+                    ),
                   ),
                 ),
               ),

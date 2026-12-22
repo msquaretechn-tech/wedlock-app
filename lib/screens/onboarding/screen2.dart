@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 import '../../app/app_size_config.dart';
 import '../../resources/routes/routes_name.dart';
+import '../../resources/widgets/intro_background.dart';
 import '../../theme/wedlock_theme.dart';
 import '../controllers/userType_Controller.dart';
 import 'exclusive_intro_screen.dart';
@@ -83,8 +84,10 @@ class _Screen2State extends State<Screen2> {
   Widget build(BuildContext context) {
     AppSizes().init(context);
     return Scaffold(
-      backgroundColor: WedlockDark.page,
-      body: SafeArea(
+      // Transparent so IntroBackground's blooms show (kit sections 02 and 24).
+      backgroundColor: Colors.transparent,
+      body: IntroBackground.howWedlockWorks(
+        child: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.only(top: WedlockSpace.gutter, bottom: 12),
           child: Column(
@@ -197,6 +200,7 @@ class _Screen2State extends State<Screen2> {
                 decoration: BoxDecoration(
                   color: WedlockDark.surface,
                   borderRadius: BorderRadius.circular(WedlockShape.card),
+                  border: Border.all(color: WedlockDark.cardBorder, width: 1),
                 ),
                 child: const Column(
                   children: [
@@ -232,54 +236,58 @@ class _Screen2State extends State<Screen2> {
               const SizedBox(height: WedlockSpace.md),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: WedlockSpace.gutter),
-                child: Semantics(
-                  button: true,
-                  label: 'Exclusive matchmaking. A selective plan for accomplished members.',
-                  child: Material(
-                    color: WedlockDark.surfaceAccent,
+                // Kit section 02: Exclusive purple, one-line body, and a real
+                // button instead of a chevron.
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: WedlockDark.surfaceExclusive,
                     borderRadius: BorderRadius.circular(WedlockShape.card),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      onTap: () => Get.to(() => const ExclusiveIntroScreen()),
-                      child: Padding(
-                        padding: const EdgeInsets.all(WedlockSpace.md),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    'Exclusive matchmaking',
-                                    style: WedlockText.title.copyWith(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w600,
-                                      color: WedlockDark.text,
-                                    ),
-                                  ),
-                                  const SizedBox(height: WedlockSpace.xs),
-                                  Text(
-                                    'A selective plan for accomplished members.',
-                                    maxLines: 2,
-                                    style: WedlockText.body.copyWith(
-                                      fontSize: 13,
-                                      color: WedlockDark.textMuted,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: WedlockSpace.sm),
-                            const Icon(
-                              Icons.chevron_right,
-                              color: WedlockDark.textMuted,
-                              size: 24,
-                            ),
-                          ],
+                    border: Border.all(color: WedlockDark.cardBorder, width: 1),
+                  ),
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'Exclusive matchmaking',
+                        style: WedlockText.title.copyWith(
+                          fontSize: 19,
+                          color: WedlockExclusive.text,
                         ),
                       ),
-                    ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'A selective plan for accomplished members.',
+                        softWrap: true,
+                        style: WedlockText.body.copyWith(
+                          fontSize: 14,
+                          color: WedlockExclusive.textMuted,
+                        ),
+                      ),
+                      const SizedBox(height: 15),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 46,
+                        child: FilledButton(
+                          onPressed: () =>
+                              Get.to(() => const ExclusiveIntroScreen()),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: WedlockExclusive.buttonFill,
+                            foregroundColor: WedlockExclusive.buttonLabel,
+                            shape: RoundedRectangleBorder(
+                              borderRadius:
+                                  BorderRadius.circular(WedlockShape.button),
+                            ),
+                            textStyle: WedlockText.body.copyWith(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          child: const Text('Check if you qualify'),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -340,6 +348,7 @@ class _Screen2State extends State<Screen2> {
             ],
           ),
         ),
+      ),
       ),
     );
   }

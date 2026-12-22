@@ -7,6 +7,7 @@ import '../../resources/colors/app_color.dart';
 import '../../resources/widgets/wedlock_app_bar.dart';
 import '../../theme/wedlock_theme.dart';
 import '../controllers/plan_and_subscription_controller.dart';
+import 'plan_term_text.dart';
 
 class SubscriptionPlaneScreen extends StatelessWidget {
   const SubscriptionPlaneScreen({super.key});
@@ -19,6 +20,24 @@ class SubscriptionPlaneScreen extends StatelessWidget {
       child: Scaffold(
         backgroundColor: WedlockLight.page,
         appBar: const WedlockAppBar(title: 'Plans'),
+        bottomNavigationBar: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+          child: SizedBox(
+            height: 52,
+            child: OutlinedButton(
+              onPressed: () => Navigator.of(context).maybePop(),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: WedlockDark.buttonFill,
+                side: const BorderSide(color: WedlockDark.buttonFill, width: 1.5),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
+                textStyle: const TextStyle(
+                    fontSize: 16, fontWeight: FontWeight.w600),
+              ),
+              child: const Text(AppStrings.back),
+            ),
+          ),
+        ),
         body: ListView(
           padding: const EdgeInsets.all(8.0),
           children: [
@@ -84,11 +103,11 @@ class SubscriptionPlaneScreen extends StatelessWidget {
                       ? Colors.white
                       : isExclusive
                           ? AppColor.primaryColor
-                          : AppColor.secondaryColor;
+                          : WedlockDark.buttonFill; // Premium: #0A6D9B, 5.72:1 white (kit 21)
 
                   Color borderColor = isStandard
                       ? AppColor.secondaryColor
-                      : (isExclusive ? AppColor.primaryColor : AppColor.secondaryColor);
+                      : (isExclusive ? AppColor.primaryColor : WedlockDark.buttonFill);
 
                   Color iconColor = isStandard ? AppColor.secondaryColor : Colors.white;
 
@@ -115,7 +134,7 @@ class SubscriptionPlaneScreen extends StatelessWidget {
               );
             }),
 
-            const SizedBox(height: 100),
+            const SizedBox(height: 24),
           ],
         ),
       ),
@@ -132,21 +151,7 @@ class SubscriptionPlaneScreen extends StatelessWidget {
     return plan.description ?? AppStrings.upgradePlane;
   }
 
-  String _getFrequencyText(int? months) {
-    switch (months) {
-      case 1:
-        return '/month';
-      case 3:
-        return '/3 months';
-      case 6:
-        return '/6 months';
-      case 12:
-        return '/12 months';
-      default:
-        if (months != null) return '/$months months';
-        return '/month';
-    }
-  }
+  String _getFrequencyText(int? months) => planTermText(months);
 
   Widget _buildPlanCard(
       BuildContext context, {
@@ -160,10 +165,10 @@ class SubscriptionPlaneScreen extends StatelessWidget {
         required VoidCallback onTap,
       }) {
     return Padding(
-      padding: const EdgeInsets.all(4.0),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
       child: Container(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(color: borderColor),
           color: backgroundColor,
         ),
@@ -215,7 +220,7 @@ class SubscriptionPlaneScreen extends StatelessWidget {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.only(top: 5.0),
+                  padding: const EdgeInsets.only(top: 8.0),
                   child: Text(
                     AppStrings.clickToExpand,
                     style: TextStyle(

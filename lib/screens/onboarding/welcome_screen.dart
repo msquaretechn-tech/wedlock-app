@@ -67,6 +67,13 @@ class WelcomeScreen extends StatelessWidget {
                   surface: pageColor,
                   onSurface:
                       isExclusive ? WedlockExclusive.buttonLabel : pageColor,
+                  onBack: () {
+                    if (Navigator.of(context).canPop()) {
+                      Navigator.of(context).pop();
+                    } else {
+                      Get.offNamed(RouteName.beforeWeStartScreen);
+                    }
+                  },
                   onPrimary: () async {
                     SharedPreferences prefs =
                         await SharedPreferences.getInstance();

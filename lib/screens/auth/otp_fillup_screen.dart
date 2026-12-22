@@ -33,11 +33,10 @@ class OtpFillupScreen extends StatelessWidget {
     );
 
 
-    return SafeArea(
-        child: Obx((){
+    return Obx((){
           return Scaffold(
               backgroundColor: userTypeController.userType =="Exclusive"?AppColor.primaryColor: AppColor.secondaryColor,
-              body: ListView(
+              body: SafeArea(child: ListView(
                 physics: const NeverScrollableScrollPhysics(),
                 children: [
                   Column(
@@ -149,8 +148,7 @@ class OtpFillupScreen extends StatelessWidget {
                     ),
                   ),
                 ],
-              ));
-        })
-        );
+              )));
+        });
   }
 }

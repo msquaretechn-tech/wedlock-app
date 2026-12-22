@@ -28,12 +28,12 @@ class RegisterScreen extends StatelessWidget {
     final AuthController controller = Get.put(AuthController());
     final UserTypeController userTypeController = Get.put(UserTypeController());
     userTypeController.loadUserType();
-    return SafeArea(
-      child: Obx((){
+    return Obx((){
         return Scaffold(
           backgroundColor: userTypeController.userType =="Exclusive"?AppColor.primaryColor: AppColor.secondaryColor,
-          resizeToAvoidBottomInset: false,
-          body: Column(
+          // Shrink above the keyboard so the list can scroll the focused field into view.
+          resizeToAvoidBottomInset: true,
+          body: SafeArea(child: Column(
             children: [
               Expanded(
                   child: ListView(
@@ -169,9 +169,8 @@ class RegisterScreen extends StatelessWidget {
                 ),
               )
             ],
-          ),
+          )),
         );
-      })
-    );
+      });
   }
 }

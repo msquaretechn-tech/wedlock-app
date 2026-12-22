@@ -1,7 +1,9 @@
 class FcmTokenModel {
   String? fcmToken;
   String? uId;
-  bool? userStatus;
+
+  /// Sent as a string ("true" / "false"); the API expects a string.
+  String? userStatus;
 
   FcmTokenModel({
     this.fcmToken,
@@ -11,8 +13,8 @@ class FcmTokenModel {
 
   FcmTokenModel.fromJson(Map<String, dynamic> json) {
     fcmToken = json['fcmToken'];
-    fcmToken = json['uid'];
-    fcmToken = json['userStatus'];
+    uId = json['uid'];
+    userStatus = json['userStatus']?.toString();
   }
 
   Map<String, dynamic> toJson() {

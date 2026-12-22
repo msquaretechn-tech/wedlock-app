@@ -2,4 +2,6 @@
 <resources>
     <!-- Wedlock navy, the same colour as the website header -->
     <color name="ic_launcher_background">#007EAF</color>
+    <!-- Native launch background: Wedlock navy (WedlockDark.page), the same as the in-app splash and the intro screens, so there is no flash. -->
+    <color name="splash_bg">#08202C</color>
 </resources>

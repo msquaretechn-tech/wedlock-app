@@ -39,6 +39,7 @@ class WedlockAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.count,
     this.actions = const <Widget>[],
     this.avatar,
+    this.showBack = false,
   });
 
   /// One or two words. The same word as the tab that opens this screen.
@@ -54,6 +55,10 @@ class WedlockAppBar extends StatelessWidget implements PreferredSizeWidget {
   /// The account avatar. ALWAYS on the right. Messages currently puts it on
   /// the left, which is the only screen that does.
   final Widget? avatar;
+
+  /// Pushed screens (no tab bar) show a back arrow so the member is not
+  /// left with only the system gesture.
+  final bool showBack;
 
   static const double kHeight = 64;
   static const double kGutter = 20;
@@ -84,6 +89,18 @@ class WedlockAppBar extends StatelessWidget implements PreferredSizeWidget {
             padding: const EdgeInsets.symmetric(horizontal: kGutter),
             child: Row(
               children: <Widget>[
+                if (showBack) ...<Widget>[
+                  IconButton(
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    tooltip: 'Back',
+                    constraints:
+                        const BoxConstraints(minWidth: 44, minHeight: 44),
+                    padding: EdgeInsets.zero,
+                    icon: const Icon(Icons.arrow_back,
+                        size: 24, color: WedlockLight.text),
+                  ),
+                  const SizedBox(width: 4),
+                ],
                 // Title + count take ALL the free width. (Previously the title
                 // was Flexible next to a Spacer, and the two split the free
                 // space 50/50 — so "Discover" got half of it and became "Dis…".)

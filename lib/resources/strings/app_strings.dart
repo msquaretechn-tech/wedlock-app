@@ -173,8 +173,8 @@ class AppStrings {
   static const String newPassword = "New password";
   static const String confirmPassword = "Confirm new password";
   static const String otpCodeVarification = "Verify your code";
-  static const String loginVerification = "Login Verification";
-  static const String verifyAndLogin = "Verify & Login";
+  static const String loginVerification = "Login verification";
+  static const String verifyAndLogin = "Verify and log in";
   static const String backToLogin = "Back to Login";
   static const String enterLoginOtp =
       "We have sent a 6-digit verification code to your registered mobile number.";
@@ -182,9 +182,9 @@ class AppStrings {
       "Enter the code we sent to your email address.";
   static const String didNotGetCode = "Didn’t get a code?";
   static const String clickToResend = "Resend";
-  static const String verifyCode = "Verify Code";
+  static const String verifyCode = "Verify code";
   static const String weHaveSendCode =
-      "We have sent a 6-digit code to your email address. Enter it below.";
+      "We have sent a 4-digit code to your email address. Enter it below.";
   static const String verifying = 'Verifying...';
   static const String profileCreateSuccessfully =
       "Your profile created successfully";
@@ -195,7 +195,7 @@ class AppStrings {
   static const String verificationCode = "Verify your code";
   static const String resetPassword = "Reset Password";
   static const String thisBlogPost =
-      "This blog post has been published. Team members will be able to edit this.";
+      "Enter your email address and we'll send you an email to reset your password.";
   static const String sendEmail = "Send Email";
   static const String notification = "Notifications";
   static const String noNotification = 'No notifications available';

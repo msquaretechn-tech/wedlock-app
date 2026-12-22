@@ -7,6 +7,7 @@ import '../../app/app_size_config.dart';
 import '../../resources/assets/image_assets.dart';
 import '../../resources/colors/wedlock_colours.dart';
 import '../../resources/routes/routes_name.dart';
+import '../../resources/widgets/intro_background.dart';
 import '../../resources/strings/app_strings.dart';
 import '../../resources/style/style.dart';
 import '../../screens/onboarding/screen1.dart';
@@ -68,7 +69,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
     return Scaffold(
       backgroundColor: WedlockIntroDark.surface,
-      body: SafeArea(
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          // Kit section 24, option B: navy, three cyan blooms, and the
+          // Wedlock mark, which moves to a new position on each page.
+          AnimatedSwitcher(
+            duration: WedlockMotion.normal,
+            child: IntroBackground(
+              key: ValueKey<int>(_currentIndex),
+              screen: _currentIndex + 1,
+              child: const SizedBox.expand(),
+            ),
+          ),
+          SafeArea(
         child: Column(
           children: [
             Padding(
@@ -228,6 +242,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ),
           ],
         ),
+      ),
+        ],
       ),
     );
   }

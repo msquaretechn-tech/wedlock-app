@@ -50,6 +50,16 @@ class AuthRepository {
     return response;
   }
 
+  /// Signed-in user changes their password (needs the current one).
+  Future<dynamic> changePassword(var data) async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? token = prefs.getString('token');
+
+    dynamic response =
+        await _api.postApi(data, Endpoints.changePassword, token ?? '');
+    return response;
+  }
+
   Future<dynamic> logout(var data) async {
     dynamic response = await _apiService.postApi(data, Endpoints.logout);
     return response;

@@ -21,6 +21,7 @@ import '../../controllers/message/firebase_message_controller.dart';
 import '../../controllers/message/message_firebase_services.dart';
 import '../../controllers/userType_Controller.dart';
 import '../notification/send_notification.dart';
+import '../services/web_call_listener.dart';
 
 class MessageScreen extends StatefulWidget {
   @override
@@ -104,6 +105,7 @@ class _MessageScreenState extends State<MessageScreen> {
     debugPrint("Custom Data Payload      : $customData");
     debugPrint("========================================================");
 
+    bool zegoSent = false;
     try {
       bool isSuccess = await ZegoUIKitPrebuiltCallInvitationService().send(
         callID: callId,
@@ -113,11 +115,21 @@ class _MessageScreenState extends State<MessageScreen> {
         isVideoCall: isVideoCall,
         customData: customData, // Pass serialized string here
       );
+      zegoSent = isSuccess;
       debugPrint("🟢 Zego Call Send Success Result: $isSuccess");
     } catch (e, stackTrace) {
       debugPrint("🔴 Zego Call Send Exception: $e");
       debugPrint("StackTrace: $stackTrace");
     }
+
+    // Also ring the person on the website (it listens on Firebase calls/).
+    // App users still ring through the Zego invitation above.
+    await WebCallListener.instance.startOutgoing(
+      receiverUid: receiverID,
+      receiverName: receiverName,
+      isVideo: isVideoCall,
+      zegoRinging: zegoSent,
+    );
   }
 
 

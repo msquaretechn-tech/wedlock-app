@@ -17,11 +17,10 @@ class OtpVerificationSuccessScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     AppSizes().init(context);
     final UserTypeController userTypeController = Get.put(UserTypeController());
-    return SafeArea(
-      child: Obx((){
+    return Obx((){
         return Scaffold(
-          backgroundColor: userTypeController.userType =="Exclusive"?AppColor.primaryColor: AppColor.secondaryColor,
-          body: Padding(
+          backgroundColor: userTypeController.userType.value == "Exclusive"?AppColor.primaryColor: AppColor.secondaryColor,
+          body: SafeArea(child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -33,7 +32,7 @@ class OtpVerificationSuccessScreen extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.start,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const CustomLogoRow(),
+                          const CustomLogoRow(showBackArrow: false),
                           const SizedBox(height: 20),
                           Padding(
                             padding: const EdgeInsets.all(20.0),
@@ -72,22 +71,36 @@ class OtpVerificationSuccessScreen extends StatelessWidget {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.only(left: 8.0, right: 8, bottom: 30),
-                  child: CustomButton(
-                    width: AppSizes.blockSizeHorizontal * 95,
-                    label: AppStrings.clickToContinue,
-                    onPressed: () {
-                      Get.toNamed(RouteName.personalDetailsFormScreen);
-                    },
-                    backgroundColor: AppColor.activeColor,
-                    textColor: userTypeController.userType =="Exclusive"?AppColor.primaryColor: AppColor.secondaryColor,
+                  padding: const EdgeInsets.only(bottom: 30),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: CustomButton(
+                          label: AppStrings.back,
+                          onPressed: () => Navigator.of(context).maybePop(),
+                          backgroundColor: Colors.transparent,
+                          borderColor: AppColor.whiteColor,
+                          textColor: AppColor.whiteColor,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: CustomButton(
+                          label: AppStrings.continuee,
+                          onPressed: () {
+                            Get.toNamed(RouteName.personalDetailsFormScreen);
+                          },
+                          backgroundColor: AppColor.activeColor,
+                          textColor: userTypeController.userType.value == "Exclusive"?AppColor.primaryColor: AppColor.secondaryColor,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
-          ),
+          )),
         );
-      }),
-    );
+      });
   }
 }

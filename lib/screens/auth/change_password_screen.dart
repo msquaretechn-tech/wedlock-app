@@ -18,14 +18,19 @@ class ChangePasswordScreen extends StatelessWidget {
     AppSizes().init(context);
     final AuthController controller = Get.put(AuthController());
     final UserTypeController userTypeController = Get.put(UserTypeController());
-    return SafeArea(
-        child: Obx((){
+    // Opened from the profile menu (signed in) -> needs the current password.
+    // Opened after the forgot-password code -> reset by token, as before.
+    final args = Get.arguments;
+    final bool signedIn = args is Map && args['signedIn'] == true;
+    return Obx((){
           return Scaffold(
               backgroundColor: userTypeController.userType.value == "Exclusive"
                   ? AppColor.primaryColor
                   : AppColor.secondaryColor,
-              resizeToAvoidBottomInset: false,
-              body: Column(
+              // Shrink above the keyboard so the list can scroll the
+              // focused field into view.
+              resizeToAvoidBottomInset: true,
+              body: SafeArea(child: Column(
                 children: [
                   Expanded(
                     child: ListView(
@@ -35,7 +40,7 @@ class ChangePasswordScreen extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const CustomLogoRow(),
+                            const CustomLogoRow(showBackArrow: false),
                             const SizedBox(
                               height: 20,
                             ),
@@ -61,6 +66,26 @@ class ChangePasswordScreen extends StatelessWidget {
                         const SizedBox(
                           height: 20,
                         ),
+                        if (signedIn) ...[
+                          Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: Text(
+                              'Current password',
+                              style:
+                                  getMediumStyle16(color: AppColor.activeColor),
+                            ),
+                          ),
+                          CustomTextField(
+                            isPassword: true,
+                            height: 50,
+                            hintText: 'Current password',
+                            isMultiline: false,
+                            controller: controller.oldPasswordController,
+                            errorText: controller.oldPasswordError,
+                            validator: (value) {},
+                          ),
+                          const SizedBox(height: 10),
+                        ],
                         Padding(
                           padding: const EdgeInsets.all(8.0),
                           child: Text(
@@ -94,33 +119,47 @@ class ChangePasswordScreen extends StatelessWidget {
                           hintText: AppStrings.confirmPassword,
                           isMultiline: false,
                           controller: controller.confirmPasswordController,
-                          errorText: controller.passwordError,
+                          errorText: controller.confirmPasswordError,
                           validator: (value) =>
-                              controller.validatePassword(value),
+                              controller.validateConfirmPassword(value),
                         ),
                       ],
                     ),
                   ),
                   Padding(
-                    padding:
-                    const EdgeInsets.only(left: 8.0, right: 8, bottom: 30),
-                    child: Obx(() => CustomButton(
-                      width: AppSizes.blockSizeHorizontal * 88,
-                      label: AppStrings.continuee,
-                      onPressed: () {
-                        controller.resetPassword();
-                      },
-                      isLoading: controller.isLoading.value,
-                      backgroundColor:
-                      AppColor.activeColor,
-                      textColor: userTypeController.userType.value == "Exclusive"
-                          ? AppColor.primaryColor
-                          : AppColor.secondaryColor,
-                    )),
+                    padding: const EdgeInsets.only(left: 16, right: 16, bottom: 30),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: CustomButton(
+                            label: AppStrings.back,
+                            onPressed: () => Navigator.of(context).maybePop(),
+                            backgroundColor: Colors.transparent,
+                            borderColor: AppColor.whiteColor,
+                            textColor: AppColor.whiteColor,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Obx(() => CustomButton(
+                            label: AppStrings.continuee,
+                            onPressed: () {
+                              signedIn
+                                  ? controller.changePassword()
+                                  : controller.resetPassword();
+                            },
+                            isLoading: controller.isLoading.value,
+                            backgroundColor: AppColor.activeColor,
+                            textColor: userTypeController.userType.value == "Exclusive"
+                                ? AppColor.primaryColor
+                                : AppColor.secondaryColor,
+                          )),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
-              ));
-        })
-        );
+              )));
+        });
   }
 }

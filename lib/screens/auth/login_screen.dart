@@ -24,12 +24,11 @@ class LoginScreen extends StatelessWidget {
     final AuthController controller = Get.put(AuthController());
     final UserTypeController userTypeController = Get.put(UserTypeController());
 
-    return SafeArea(
-      child: Obx((){
+    return Obx((){
         return Scaffold(
           backgroundColor: userTypeController.userType.value == "Exclusive" ? AppColor.primaryColor : AppColor.secondaryColor,
           resizeToAvoidBottomInset: true,
-          body: Column(
+          body: SafeArea(child: Column(
             children: [
               Expanded(
                 child: ListView(
@@ -40,7 +39,7 @@ class LoginScreen extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.start,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const CustomLogoRow(),
+                        const CustomLogoRow(showBackArrow: false),
                         SizedBox(
                           height: AppSizes.blockSizeVertical * 4,
                         ),
@@ -126,38 +125,53 @@ class LoginScreen extends StatelessWidget {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.all(8),
-                child: Obx(() => CustomButton(
-                  width: AppSizes.blockSizeHorizontal * 88,
-                  label: AppStrings.continuee,
-                  onPressed: () {
-                    controller.login();
-                  },
-                  isLoading: controller.isLoading.value,
-                  backgroundColor: AppColor.activeColor,
-                  textColor: userTypeController.userType.value == "Exclusive" ? AppColor.primaryColor : AppColor.secondaryColor,
-                )),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: CustomButton(
+                        label: AppStrings.back,
+                        onPressed: () => Navigator.of(context).maybePop(),
+                        backgroundColor: Colors.transparent,
+                        borderColor: AppColor.whiteColor,
+                        textColor: AppColor.whiteColor,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Obx(() => CustomButton(
+                        label: AppStrings.continuee,
+                        onPressed: () {
+                          controller.login();
+                        },
+                        isLoading: controller.isLoading.value,
+                        backgroundColor: AppColor.activeColor,
+                        textColor: userTypeController.userType.value == "Exclusive" ? AppColor.primaryColor : AppColor.secondaryColor,
+                      )),
+                    ),
+                  ],
+                ),
               ),
               Padding(
                 padding: const EdgeInsets.only(
                     left: 8.0, right: 8, top: 8, bottom: 30),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                // Wrap so the link drops to a second line instead of running off the screen.
+                child: Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
                   children: [
                     const Text(
                       AppStrings.dontHaveAnAccount,
                       style: TextStyle(color: AppColor.whiteColor, fontSize: 16),
                     ),
-                    const SizedBox(
-                      width: 20,
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: InkWell(
-                        onTap: () {
-                          Get.toNamed(RouteName.onboardingScreen);
-                        },
-                        child: const Text(
+                    InkWell(
+                      onTap: () {
+                        Get.toNamed(RouteName.onboardingScreen);
+                      },
+                      child: const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 8),
+                        child: Text(
                           AppStrings.createNow,
                           style: TextStyle(
                               fontSize: 16,
@@ -166,14 +180,13 @@ class LoginScreen extends StatelessWidget {
                               decorationColor: AppColor.whiteColor),
                         ),
                       ),
-                    )
+                    ),
                   ],
                 ),
               )
             ],
-          ),
+          )),
         );
-      })
-    );
+      });
   }
 }

@@ -1,12 +1,13 @@
 <resources>
-    <!-- Base application theme. -->
+    <!-- Shown BEHIND the running Flutter UI (the manifest's NormalTheme points
+         here). Keep it white, or navy shows through during keyboard resizes. -->
     <style name="LaunchTheme" parent="Theme.AppCompat.Light.NoActionBar">
-        <!-- Customize your theme here -->
         <item name="android:windowBackground">@android:color/white</item>
     </style>
 
+    <!-- The activity theme: what the user sees from tap until Flutter's first
+         frame. Same navy as the Flutter splash, so there is no white flash. -->
     <style name="AppTheme" parent="Theme.AppCompat.Light.NoActionBar">
-        <!-- Customize your theme here -->
-        <item name="android:windowBackground">@android:color/white</item>
+        <item name="android:windowBackground">@color/splash_bg</item>
     </style>
 </resources>

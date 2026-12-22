@@ -3,11 +3,13 @@ import 'package:wedlock_application/resources/colors/wedlock_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:toggle_switch/toggle_switch.dart';
+import '../../theme/wedlock_theme.dart';
 import '../../resources/strings/app_strings.dart';
 import '../../screens/plan/premium_modal.dart';
 import '../../screens/plan/standard_modal.dart';
 import '../../resources/colors/app_color.dart';
 import '../controllers/plan_and_subscription_controller.dart';
+import 'plan_term_text.dart';
 
 class ExclusivePaymentScreen extends StatelessWidget {
   const ExclusivePaymentScreen({super.key});
@@ -80,11 +82,11 @@ class ExclusivePaymentScreen extends StatelessWidget {
                       ? Colors.white
                       : isExclusive
                           ? AppColor.primaryColor
-                          : AppColor.secondaryColor;
+                          : WedlockDark.buttonFill; // Premium: #0A6D9B, 5.72:1 white (kit 21)
 
                   Color borderColor = isStandard
                       ? AppColor.secondaryColor
-                      : (isExclusive ? AppColor.primaryColor : AppColor.secondaryColor);
+                      : (isExclusive ? AppColor.primaryColor : WedlockDark.buttonFill);
 
                   Color iconColor = isStandard ? AppColor.secondaryColor : Colors.white;
 
@@ -128,21 +130,7 @@ class ExclusivePaymentScreen extends StatelessWidget {
     return plan.description ?? AppStrings.upgradePlane;
   }
 
-  String _getFrequencyText(int? months) {
-    switch (months) {
-      case 1:
-        return ' /per month';
-      case 3:
-        return ' /3 months';
-      case 6:
-        return ' /6 months';
-      case 12:
-        return ' /12 months';
-      default:
-        if (months != null) return ' /$months months';
-        return ' /per month';
-    }
-  }
+  String _getFrequencyText(int? months) => planTermText(months);
 
   Widget _buildPlanCard(
       BuildContext context, {

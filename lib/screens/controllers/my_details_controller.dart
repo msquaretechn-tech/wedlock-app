@@ -531,6 +531,14 @@ class MyDetailsController extends GetxController {
 
         await prefs.setString(PreferencesString.profilePic, imageUrl);
 
+        // Used as the caller name on video and voice calls.
+        final basic = firstData.basicLifestye;
+        final callName = [basic?.displayName, basic?.firstName]
+            .firstWhere((n) => n != null && n.trim().isNotEmpty, orElse: () => null);
+        if (callName != null) {
+          await prefs.setString(PreferencesString.displayName, callName.trim());
+        }
+
         _populateFields(myDetails.value);
       } else {
         errorMessage.value = AppStrings.noDataAvailable;

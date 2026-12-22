@@ -6,6 +6,9 @@ import '../../resources/colors/app_color.dart';
 import '../../resources/widgets/custom_button.dart';
 import '../controllers/my_details_controller.dart';
 import 'payment/iap_service.dart';
+import 'exclusive_eligibility_sheet.dart';
+import 'plan_term_text.dart';
+import '../../theme/wedlock_theme.dart';
 
 bool _isEligibleForExclusiveUpgrade() {
   if (!Get.isRegistered<MyDetailsController>()) return true;
@@ -36,7 +39,7 @@ void showPremiumModal(BuildContext context, dynamic plan) {
         contentPadding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
         backgroundColor: (plan.planName == "Exclusive")
             ? AppColor.primaryColor
-            : AppColor.secondaryColor,
+            : WedlockDark.buttonFill,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         content: ConstrainedBox(
           constraints: BoxConstraints(
@@ -81,17 +84,7 @@ void showPremiumModal(BuildContext context, dynamic plan) {
                   ),
                   children: <InlineSpan>[
                     TextSpan(
-                      text: plan.durationInMonths == 1
-                          ? '/month'
-                          : plan.durationInMonths == 3
-                              ? '/3 months'
-                              : plan.durationInMonths == 6
-                                  ? '/6 months'
-                                  : plan.durationInMonths == 12
-                                      ? '/12 months'
-                                      : (plan.durationInMonths != null
-                                          ? '/${plan.durationInMonths} months'
-                                          : '/month'),
+                      text: planTermText(plan.durationInMonths),
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
@@ -243,12 +236,24 @@ void showPremiumModal(BuildContext context, dynamic plan) {
                     );
                     return;
                   }
+                  if (plan.planName == "Exclusive") {
+                    // Every Exclusive purchase (new, upgrade or renewal)
+                    // must pass the eligibility checklist first.
+                    final ExclusiveEligibilityResult result =
+                        await showExclusiveEligibilitySheet(context);
+                    if (!context.mounted) return;
+                    if (result == ExclusiveEligibilityResult.back) return;
+                    if (result == ExclusiveEligibilityResult.cancel) {
+                      Navigator.of(context).pop();
+                      return;
+                    }
+                  }
                   Navigator.of(context).pop();
                   await IapService.instance.buy(plan);
                 },
                 textColor: (plan.planName == "Exclusive")
                     ? AppColor.primaryColor
-                    : AppColor.secondaryColor,
+                    : WedlockDark.buttonFill,
                 backgroundColor: AppColor.whiteColor,
                 borderColor: AppColor.whiteColor,
                 width: double.infinity,

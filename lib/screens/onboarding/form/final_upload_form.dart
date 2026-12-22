@@ -103,7 +103,11 @@ class FinalUploadForm extends StatelessWidget {
               ),
               Padding(
                 padding: const EdgeInsets.only(left: 8.0, right: 8),
-                child: CustomTimePickerWidget(),
+                child: CustomTimePickerWidget(
+                  pickerColor: userTypeController.userType.value == "Exclusive"
+                      ? AppColor.primaryColor
+                      : AppColor.secondaryColor,
+                ),
               ),
               Padding(
                 padding: const EdgeInsets.all(8.0),

@@ -19,6 +19,7 @@ import 'package:zego_uikit_prebuilt_call/zego_uikit_prebuilt_call.dart';
 import 'package:zego_uikit_signaling_plugin/zego_uikit_signaling_plugin.dart';
 import '../../app/app_size_config.dart';
 import '../controllers/call_controller.dart';
+import '../controllers/my_details_controller.dart';
 import '../controllers/firebase_userstatus_services.dart';
 import '../controllers/socket/socket_controller.dart';
 import '../../../resources/widgets/wedlock_bottom_nav.dart';
@@ -26,6 +27,7 @@ import '../../../resources/colors/wedlock_palette.dart';
 import '../../../resources/routes/routes_name.dart';
 import '../controllers/userType_Controller.dart';
 import 'constants.dart';
+import 'services/web_call_listener.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -57,6 +59,9 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     _updateStatus(true);
     _authController = Get.put(AuthController());
     _loadAndInitZego();
+    // Calls from the website ring through Firebase calls/{uid}, not Zego
+    // invitations, so listen there as well (see WebCallListener).
+    WebCallListener.instance.start(_userId);
     // configureFirebaseMessaging();
 
     SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
@@ -64,8 +69,23 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
 
   Future<void> _loadAndInitZego() async {
     await loadUserId();
+    await _ensureDisplayNameSaved();
     await loadUserName();
     await initZego();
+  }
+
+  /// Zego takes the name shown on calls from initZego(), which runs as soon
+  /// as this screen opens. After a fresh login the name isn't saved yet (it
+  /// is removed on logout), so fetch the profile first or calls show "Unknown".
+  Future<void> _ensureDisplayNameSaved() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getString(PreferencesString.displayName) ?? '';
+    if (saved.trim().isNotEmpty) return;
+    try {
+      await Get.put(MyDetailsController()).fetchMyDetails();
+    } catch (e) {
+      debugPrint('Could not load display name for calls: $e');
+    }
   }
 
   Future<void> loadUserName() async {
@@ -396,6 +416,17 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
         onIncomingCallTimeout: (callID, caller) {
           debugPrint("⏰ [INCOMING CALL TIMEOUT] From: ${caller.id}");
         },
+        // Outgoing calls also ring the website through Firebase calls/
+        // (WebCallListener). These only clear those entries; Zego is untouched.
+        onOutgoingCallAccepted: (callID, callee) {
+          WebCallListener.instance.onZegoOutgoingAccepted();
+        },
+        onOutgoingCallCancelButtonPressed: () {
+          WebCallListener.instance.onZegoOutgoingCancelled();
+        },
+        onOutgoingCallDeclined: (callID, callee, customData) {
+          WebCallListener.instance.onZegoOutgoingDeclined();
+        },
       ),
       requireConfig: (ZegoCallInvitationData data) {
         Map<String, dynamic> customDataMap = {};
@@ -583,6 +614,8 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
+        // A text field on another tab may still have focus: close the keyboard.
+        FocusManager.instance.primaryFocus?.unfocus();
         if (_currentIndex != 0) {
           animateToPage(0);
           setState(() {
@@ -601,6 +634,8 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
           bottom: false,
           child: PageView(
             onPageChanged: (value) {
+              // Don't carry an open keyboard over to the new tab.
+              FocusManager.instance.primaryFocus?.unfocus();
               setState(() {
                 _currentIndex = value;
               });

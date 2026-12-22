@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:wedlock_application/screens/controllers/userType_Controller.dart';
 import '../../resources/assets/image_assets.dart';
 import '../../resources/colors/app_color.dart';
+import '../../theme/wedlock_theme.dart';
 import '../controllers/navigation_controller.dart';
 
 class SplashScreen extends StatelessWidget {
@@ -26,7 +27,7 @@ class SplashScreen extends StatelessWidget {
       return Scaffold(
         backgroundColor: userTypeController.userType == "Exclusive"
             ? AppColor.primaryColor
-            : AppColor.secondaryColor,
+            : WedlockDark.page,
         body: Center(
           child: Container(
             width: 200,

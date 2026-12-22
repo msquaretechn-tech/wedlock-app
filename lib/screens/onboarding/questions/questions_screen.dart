@@ -110,9 +110,13 @@ class _QuestionScreenState extends State<QuestionScreen> {
           _progress = questionController.currentPageIndex.value / _totalPages;
           handleBack();
         }else{
-          Get.toNamed(RouteName.welcomeScreen);
           prefs.setInt(PreferencesString.currentPageIndex,0);
           prefs.remove(PreferencesString.selectedAnswers);
+          if (Get.previousRoute == RouteName.welcomeScreen) {
+            Get.back();
+          } else {
+            Get.offNamed(RouteName.welcomeScreen);
+          }
         }
 
       }

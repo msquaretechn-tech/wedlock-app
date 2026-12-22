@@ -1,6 +1,7 @@
 import 'package:wedlock_application/resources/colors/wedlock_palette.dart';
 import 'dart:convert';
 import 'dart:ui';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
@@ -19,6 +20,7 @@ import '../../../controllers/call_controller.dart';
 import '../../../controllers/connectionController.dart';
 import '../../../controllers/matched_profile_controller.dart';
 import '../../../controllers/userType_Controller.dart';
+import '../../services/web_call_listener.dart';
 
 class SliderSection extends StatefulWidget {
   final String fcmToken;
@@ -1053,7 +1055,10 @@ class _SliderSectionState extends State<SliderSection> {
     });
 
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    String currentUserId = prefs.getString(PreferencesString.userId) ?? "";
+    // Must be the Firebase uid, the same ID MainScreen gives Zego and the ID
+    // other users call. The prefs 'userId' is the server ID, which is different;
+    // using it here switched this phone's Zego identity and incoming calls stopped.
+    String currentUserId = FirebaseAuth.instance.currentUser?.uid ?? "";
     String currentUserName = prefs.getString(PreferencesString.displayName) ?? "User";
 
     debugPrint("=============== [ZEGO CALL OUTGOING (SLIDER)] ===============");
@@ -1074,6 +1079,7 @@ class _SliderSectionState extends State<SliderSection> {
       );
     }
 
+    bool zegoSent = false;
     try {
       bool isSuccess = await ZegoUIKitPrebuiltCallInvitationService().send(
         callID: callId,
@@ -1083,11 +1089,21 @@ class _SliderSectionState extends State<SliderSection> {
         isVideoCall: isVideoCall,
         customData: customData, // Pass serialized string here
       );
+      zegoSent = isSuccess;
       debugPrint("🟢 Zego Call Send Success Result: $isSuccess");
     } catch (e, stackTrace) {
       debugPrint("🔴 Zego Call Send Exception: $e");
       debugPrint("StackTrace: $stackTrace");
     }
+
+    // Also ring the person on the website (it listens on Firebase calls/).
+    // App users still ring through the Zego invitation above.
+    await WebCallListener.instance.startOutgoing(
+      receiverUid: receiverID,
+      receiverName: receiverName,
+      isVideo: isVideoCall,
+      zegoRinging: zegoSent,
+    );
   }
 
 }

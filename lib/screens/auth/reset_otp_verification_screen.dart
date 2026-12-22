@@ -9,37 +9,68 @@ import '../../screens/controllers/auth_controller.dart';
 import '../../app/app_size_config.dart';
 import '../../resources/style/style.dart';
 import '../../resources/widgets/custom_logo_row.dart';
+import '../../utils/utils.dart';
 import '../controllers/userType_Controller.dart';
 
-class ResetOtpVerificationScreen extends StatelessWidget {
+/// Forgot-password code check. The code is 4 digits.
+class ResetOtpVerificationScreen extends StatefulWidget {
   const ResetOtpVerificationScreen({super.key});
+
+  @override
+  State<ResetOtpVerificationScreen> createState() =>
+      _ResetOtpVerificationScreenState();
+}
+
+class _ResetOtpVerificationScreenState
+    extends State<ResetOtpVerificationScreen> {
+  static const int _codeLength = 4;
+
+  final AuthController controller = Get.put(AuthController());
+  final UserTypeController userTypeController = Get.put(UserTypeController());
+  final TextEditingController _pinController = TextEditingController();
+
+  void _verify() {
+    if (controller.isLoading.value) return;
+    final String pin = _pinController.text.trim();
+    if (pin.length != _codeLength) {
+      Utils.snackBar("Warning", "Enter the $_codeLength-digit code");
+      return;
+    }
+    controller.verifyOtpForForgotPassword(pin);
+  }
+
+  @override
+  void dispose() {
+    _pinController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     AppSizes().init(context);
-    final defaultPinTheme = PinTheme(
-      width: AppSizes.blockSizeHorizontal * 22,
-      height: AppSizes.blockSizeHorizontal * 22,
-      textStyle: const TextStyle(
-        fontSize: 20,
-        color: AppColor.secondaryColor,
-        fontWeight: FontWeight.bold,
-      ),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.white),
-      ),
-    );
-
-    final AuthController controller = Get.put(AuthController());
-    final UserTypeController userTypeController = Get.put(UserTypeController());
-    return SafeArea(
-        child: Obx((){
+    return Obx((){
+          final Color themeColor =
+              userTypeController.userType.value == "Exclusive"
+                  ? AppColor.primaryColor
+                  : AppColor.secondaryColor;
+          final defaultPinTheme = PinTheme(
+            width: AppSizes.blockSizeHorizontal * 12,
+            height: AppSizes.blockSizeHorizontal * 12,
+            textStyle: TextStyle(
+              fontSize: 20,
+              color: themeColor,
+              fontWeight: FontWeight.bold,
+            ),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: Colors.white),
+            ),
+          );
           return Scaffold(
-              backgroundColor: userTypeController.userType =="Exclusive"?AppColor.primaryColor: AppColor.secondaryColor,
+              backgroundColor: themeColor,
               resizeToAvoidBottomInset: false,
-              body: Column(
+              body: SafeArea(child: Column(
                 children: [
                   Expanded(
                     child: ListView(
@@ -78,7 +109,8 @@ class ResetOtpVerificationScreen extends StatelessWidget {
                         Padding(
                           padding: const EdgeInsets.only(left: 10, right: 10),
                           child: Pinput(
-                            length: 4,
+                            length: _codeLength,
+                            controller: _pinController,
                             defaultPinTheme: defaultPinTheme,
                             focusedPinTheme: defaultPinTheme.copyWith(
                               decoration: defaultPinTheme.decoration!.copyWith(
@@ -88,9 +120,7 @@ class ResetOtpVerificationScreen extends StatelessWidget {
                             ),
                             submittedPinTheme: defaultPinTheme,
                             showCursor: true,
-                            onCompleted: (pin) {
-                              controller.verifyOtpForForgotPassword(pin);
-                            },
+                            onCompleted: (_) => _verify(),
                           ),
                         ),
                         Padding(
@@ -153,9 +183,9 @@ class ResetOtpVerificationScreen extends StatelessWidget {
                               label: controller.isLoading.value
                                   ? AppStrings.verifying
                                   : AppStrings.verifyCode,
-                              onPressed: () {},
+                              onPressed: _verify,
                               backgroundColor: AppColor.activeColor,
-                              textColor: AppColor.secondaryColor,
+                              textColor: themeColor,
                             ),
                           ),
                         ),
@@ -163,8 +193,7 @@ class ResetOtpVerificationScreen extends StatelessWidget {
                     ),
                   ),
                 ],
-              ));
-        })
-    );
+              )));
+        });
   }
 }

@@ -78,7 +78,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
     if (profileImage != null && profileImage.isNotEmpty) {
       await prefs.setString(PreferencesString.profilePic, profileImage);
-      await prefs.setString(PreferencesString.displayName, displayName??"");
+    }
+    // Save the name even when there is no photo; never overwrite it with "".
+    if (displayName != null && displayName.trim().isNotEmpty) {
+      await prefs.setString(PreferencesString.displayName, displayName.trim());
     }
 
     setState(() {
@@ -118,7 +121,6 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Obx(() {
             return WedlockAppBar(
               title: 'Discover',
-              count: _profileController.totalProfilesCount.value,
               actions: [
                 IconButton(
                   tooltip: 'Notifications',

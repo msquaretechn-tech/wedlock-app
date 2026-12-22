@@ -13,7 +13,8 @@ class Screen3 extends StatelessWidget {
   Widget build(BuildContext context) {
     AppSizes().init(context);
     return Scaffold(
-      backgroundColor: WedlockIntroDark.surface,
+      // Transparent: OnboardingScreen paints IntroBackground behind every page.
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
