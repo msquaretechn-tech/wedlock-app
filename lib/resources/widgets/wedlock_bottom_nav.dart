@@ -53,7 +53,7 @@ class WedlockBottomNav extends StatelessWidget {
 
   static const List<(IconData, IconData, String)> _items = [
     (Icons.explore_outlined, Icons.explore, "Discover"),
-    (Icons.people_outline, Icons.people, "Connections"),
+    (Icons.person_add_alt_outlined, Icons.person_add_alt_1, "Connections"),
     (Icons.chat_bubble_outline, Icons.chat_bubble, "Messages"),
     (Icons.person_outline, Icons.person, "Profile"),
     (Icons.workspace_premium_outlined, Icons.workspace_premium, "Plans"),

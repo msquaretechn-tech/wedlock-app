@@ -17,11 +17,12 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:pinput/pinput.dart';
 import '../../../resources/strings/app_strings.dart';
+import '../../resources/colors/app_color.dart';
 import '../../resources/widgets/custom_logo_row.dart';
-import '../../resources/widgets/intro_background.dart';
 import '../../resources/widgets/wedlock_footer_buttons.dart';
 import '../../theme/wedlock_theme.dart';
 import '../controllers/auth_controller.dart';
+import '../controllers/userType_Controller.dart';
 
 class LoginOtpScreen extends StatefulWidget {
   const LoginOtpScreen({super.key});
@@ -33,13 +34,8 @@ class LoginOtpScreen extends StatefulWidget {
 class _LoginOtpScreenState extends State<LoginOtpScreen> {
   static const int _codeLength = 6;
 
-  // Box colours from kit section 25.
-  static const Color _fieldFill = Color(0x1FFFFFFF); // 12% white
-  static const Color _fieldBorder = Color(0x61FFFFFF); // 38% white, 4.27:1
-  static const Color _disabledFill = Color(0x17FFFFFF); // 9% white
-  static const Color _disabledLabel = Color(0xFF6E8794);
-
   final AuthController controller = Get.put(AuthController());
+  final UserTypeController userTypeController = Get.put(UserTypeController());
 
   Timer? _timer;
   int _secondsRemaining = 60;
@@ -86,39 +82,48 @@ class _LoginOtpScreenState extends State<LoginOtpScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final defaultPinTheme = PinTheme(
-      width: 48,
-      height: 56,
-      textStyle: const TextStyle(
-        fontSize: 24,
-        color: Colors.white,
-        fontWeight: FontWeight.w600,
-      ),
-      decoration: BoxDecoration(
-        color: _fieldFill,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: _fieldBorder, width: 1.5),
-      ),
-    );
+    return Obx(() {
+      final bool isExclusive =
+          userTypeController.userType.value == "Exclusive";
+      final Color accentColor =
+          isExclusive ? AppColor.primaryColor : AppColor.secondaryColor;
 
-    final focusedPinTheme = defaultPinTheme.copyWith(
-      decoration: defaultPinTheme.decoration!.copyWith(
-        border: Border.all(color: WedlockDark.accent, width: 1.5),
-        boxShadow: [
-          BoxShadow(
-            color: WedlockDark.accent.withValues(alpha: 0.22),
-            blurRadius: 0,
-            spreadRadius: 3,
+      final defaultPinTheme = PinTheme(
+        width: 48,
+        height: 56,
+        textStyle: TextStyle(
+          fontSize: 24,
+          color: accentColor,
+          fontWeight: FontWeight.w700,
+        ),
+        decoration: BoxDecoration(
+          color: AppColor.activeColor,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: AppColor.whiteColor.withValues(alpha: 0.7),
+            width: 1.5,
           ),
-        ],
-      ),
-    );
+        ),
+      );
 
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      resizeToAvoidBottomInset: true,
-      body: IntroBackground.howWedlockWorks(
-        child: SafeArea(
+      final focusedPinTheme = defaultPinTheme.copyWith(
+        decoration: defaultPinTheme.decoration!.copyWith(
+          color: AppColor.whiteColor,
+          border: Border.all(color: AppColor.whiteColor, width: 2),
+          boxShadow: [
+            BoxShadow(
+              color: AppColor.whiteColor.withValues(alpha: 0.35),
+              blurRadius: 0,
+              spreadRadius: 3,
+            ),
+          ],
+        ),
+      );
+
+      return Scaffold(
+        backgroundColor: accentColor,
+        resizeToAvoidBottomInset: true,
+        body: SafeArea(
           child: Column(
             children: [
               const Padding(
@@ -142,7 +147,7 @@ class _LoginOtpScreenState extends State<LoginOtpScreen> {
                           Text(
                             AppStrings.loginVerification,
                             style: WedlockText.display.copyWith(
-                              color: WedlockDark.text,
+                              color: AppColor.whiteColor,
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -151,7 +156,8 @@ class _LoginOtpScreenState extends State<LoginOtpScreen> {
                                     ? "Enter the 6-digit code we sent to ${_maskPhone(controller.maskedPhone.value)}."
                                     : "Enter the 6-digit code we sent to your mobile.",
                                 style: WedlockText.body.copyWith(
-                                  color: WedlockDark.textMuted,
+                                  color: AppColor.whiteColor
+                                      .withValues(alpha: 0.92),
                                 ),
                               )),
                           const SizedBox(height: 28),
@@ -191,10 +197,10 @@ class _LoginOtpScreenState extends State<LoginOtpScreen> {
                       child: OutlinedButton(
                         onPressed: () => Get.back(),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.white,
+                          foregroundColor: AppColor.whiteColor,
                           backgroundColor: Colors.transparent,
                           side: const BorderSide(
-                            color: Colors.white,
+                            color: AppColor.whiteColor,
                             width: 1.5,
                           ),
                           padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -212,7 +218,7 @@ class _LoginOtpScreenState extends State<LoginOtpScreen> {
                       ),
                     ),
                     const SizedBox(width: 12),
-                    Expanded(child: _verifyButton()),
+                    Expanded(child: _verifyButton(accentColor)),
                   ],
                 ),
               ),
@@ -226,7 +232,7 @@ class _LoginOtpScreenState extends State<LoginOtpScreen> {
                       "Not your account?",
                       style: WedlockText.body.copyWith(
                         fontSize: 15,
-                        color: WedlockDark.textMuted,
+                        color: AppColor.whiteColor,
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -236,7 +242,9 @@ class _LoginOtpScreenState extends State<LoginOtpScreen> {
                         AppStrings.backToLogin,
                         style: WedlockText.label.copyWith(
                           fontSize: 15,
-                          color: WedlockDark.accent,
+                          color: AppColor.whiteColor,
+                          decoration: TextDecoration.underline,
+                          decorationColor: AppColor.whiteColor,
                         ),
                       ),
                     ),
@@ -246,8 +254,8 @@ class _LoginOtpScreenState extends State<LoginOtpScreen> {
             ],
           ),
         ),
-      ),
-    );
+      );
+    });
   }
 
   Widget _resendLine() {
@@ -255,13 +263,13 @@ class _LoginOtpScreenState extends State<LoginOtpScreen> {
       return Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.access_time, color: WedlockDark.textMuted, size: 16),
+          const Icon(Icons.access_time, color: AppColor.whiteColor, size: 16),
           const SizedBox(width: 6),
           Text(
             "Resend code in 00:${_secondsRemaining.toString().padLeft(2, '0')}",
             style: WedlockText.body.copyWith(
               fontSize: 15,
-              color: WedlockDark.textMuted,
+              color: AppColor.whiteColor,
             ),
           ),
         ],
@@ -277,7 +285,7 @@ class _LoginOtpScreenState extends State<LoginOtpScreen> {
               AppStrings.didNotGetCode,
               style: WedlockText.body.copyWith(
                 fontSize: 15,
-                color: WedlockDark.textMuted,
+                color: AppColor.whiteColor,
               ),
             ),
             InkWell(
@@ -291,7 +299,9 @@ class _LoginOtpScreenState extends State<LoginOtpScreen> {
                 AppStrings.clickToResend,
                 style: WedlockText.label.copyWith(
                   fontSize: 15,
-                  color: WedlockDark.accent,
+                  color: AppColor.whiteColor,
+                  decoration: TextDecoration.underline,
+                  decorationColor: AppColor.whiteColor,
                 ),
               ),
             ),
@@ -299,8 +309,8 @@ class _LoginOtpScreenState extends State<LoginOtpScreen> {
         ));
   }
 
-  /// Inert until all six digits are in; then the intro screens' button.
-  Widget _verifyButton() {
+  /// Inert until all six digits are in; then matches Login's Continue button.
+  Widget _verifyButton(Color accentColor) {
     return ValueListenableBuilder<TextEditingValue>(
       valueListenable: controller.loginOtpController,
       builder: (context, value, _) => Obx(() {
@@ -315,28 +325,28 @@ class _LoginOtpScreenState extends State<LoginOtpScreen> {
                     .verifyLoginOtp(controller.loginOtpController.text.trim())
                 : null,
             style: ElevatedButton.styleFrom(
-              backgroundColor: WedlockDark.buttonFill,
-              foregroundColor: WedlockDark.buttonLabel,
-              disabledBackgroundColor: _disabledFill,
-              disabledForegroundColor: _disabledLabel,
+              backgroundColor: AppColor.activeColor,
+              foregroundColor: accentColor,
+              disabledBackgroundColor: Colors.white24,
+              disabledForegroundColor: Colors.white70,
               elevation: 0,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(WedlockShape.button),
               ),
             ),
             child: loading
-                ? const SizedBox(
+                ? SizedBox(
                     width: 22,
                     height: 22,
                     child: CircularProgressIndicator(
                       strokeWidth: 2.5,
-                      color: Colors.white,
+                      color: accentColor,
                     ),
                   )
                 : Text(
                     AppStrings.verifyAndLogin,
                     style: WedlockText.label.copyWith(
-                      color: complete ? WedlockDark.buttonLabel : _disabledLabel,
+                      color: complete ? accentColor : Colors.white70,
                     ),
                   ),
           ),
